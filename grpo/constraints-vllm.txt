@@ -1,0 +1,6 @@
+# Preserve the compute stack already installed in the user's vllm conda environment.
+torch==2.13.0+cu130
+transformers==5.16.1
+accelerate==1.15.0
+vllm==0.28.0
+peft==0.21.3

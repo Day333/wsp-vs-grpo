@@ -1,0 +1,1 @@
+Qwen2.5-0.5B-Instruct: 24 layers, hidden size 896, MLP size 4864, 14 query heads and 2 key/value heads, bf16 weights in `model.safetensors`. The input embedding `model.embed_tokens.weight` is also the output head (tied).

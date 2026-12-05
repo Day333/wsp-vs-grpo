@@ -1,0 +1,21 @@
+# local data, models and outputs (not part of the repository)
+/datasets/
+/models
+/runs/
+/wsp/sessions/
+/.venv-grpo/
+/.tools/
+/.cache/
+/scratchpad/
+
+# secrets and agent state
+auth.json
+.codex/
+*.env
+.env.*
+*.pem
+*.key
+
+__pycache__/
+*.pyc
+.DS_Store

@@ -1,0 +1,6 @@
+# Install into the project-local .venv-grpo on top of a working CUDA PyTorch environment.
+-r requirements.lock.txt
+-r requirements-math.lock.txt
+peft==0.21.3
+transformers==5.16.1
+accelerate==1.15.0

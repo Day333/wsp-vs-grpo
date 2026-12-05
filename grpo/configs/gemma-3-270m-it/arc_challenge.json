@@ -1,0 +1,78 @@
+{
+  "model_path": "models/gemma-3-270m-it",
+  "train_file": "datasets/ARC-Challenge/train.jsonl",
+  "test_file": "datasets/ARC-Challenge/test.jsonl",
+  "expected_train_rows": 1119,
+  "expected_test_rows": 1172,
+  "validation_size": 200,
+  "split_seed": 42,
+  "max_prompt_tokens": 2048,
+  "rewards": {
+    "correctness_weight": 2.0,
+    "format_weight": 0.0
+  },
+  "lora": {
+    "enabled": true,
+    "r": 16,
+    "lora_alpha": 32,
+    "lora_dropout": 0.0,
+    "target_modules": [
+      "q_proj",
+      "k_proj",
+      "v_proj",
+      "o_proj",
+      "gate_proj",
+      "up_proj",
+      "down_proj"
+    ]
+  },
+  "training": {
+    "num_train_epochs": 1.0,
+    "learning_rate": 5e-06,
+    "per_device_train_batch_size": 1,
+    "gradient_accumulation_steps": 32,
+    "num_generations": 4,
+    "max_completion_length": 512,
+    "temperature": 0.8,
+    "top_p": 1.0,
+    "top_k": 0,
+    "repetition_penalty": 1.0,
+    "beta": 0.02,
+    "epsilon": 0.2,
+    "num_iterations": 1,
+    "loss_type": "dr_grpo",
+    "scale_rewards": "none",
+    "mask_truncated_completions": true,
+    "gradient_checkpointing": true,
+    "gradient_checkpointing_kwargs": {
+      "use_reentrant": false
+    },
+    "warmup_steps": 0.03,
+    "lr_scheduler_type": "cosine",
+    "max_grad_norm": 0.5,
+    "optim": "adamw_torch",
+    "logging_steps": 10,
+    "save_steps": 50,
+    "save_total_limit": 2,
+    "save_only_model": false,
+    "eval_strategy": "no",
+    "remove_unused_columns": false,
+    "report_to": "none",
+    "use_vllm": false,
+    "seed": 42,
+    "data_seed": 42,
+    "dataloader_num_workers": 0,
+    "max_steps": 114,
+    "disable_tqdm": true
+  },
+  "evaluation": {
+    "every_steps": 29,
+    "batch_size": 64,
+    "max_new_tokens": 512
+  },
+  "audit": {
+    "every_batches": 50,
+    "max_samples": 4
+  },
+  "task": "arc_challenge"
+}

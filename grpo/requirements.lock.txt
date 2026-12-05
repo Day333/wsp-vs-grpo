@@ -1,0 +1,9 @@
+# Dependencies added on top of the existing conda vllm environment.
+trl==1.18.0
+datasets==5.2.0
+pandas==3.1.1
+huggingface_hub==1.33.0
+multiprocess==0.70.19
+python-dateutil==4.0.0
+xxhash==4.1.0
+tzdata==2026.6
