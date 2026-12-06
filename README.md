@@ -50,7 +50,10 @@ huggingface-cli download google/gemma-3-270m-it --revision ac82b4e820549b854eebf
 
 Gemma 3 is a gated model: accept its license on Hugging Face and log in (`huggingface-cli login`) before the
 download. The download script takes the datasets at the Hugging Face revisions used in the paper (GSM8K and MATH
-test splits, the BoolQ validation split and the ARC-Challenge test split are the held-out sets).
+test splits, the BoolQ validation split and the ARC-Challenge test split are the held-out sets). The resulting
+`datasets/` folder, with the JSON-lines files, the source files and their download manifests, is also on
+[Google Drive](https://drive.google.com/drive/folders/1gdbdnW5goRosuSXkaF_amEVfRZRKArz5); placed at `datasets/`, it
+replaces the download script.
 
 ## Running
 
