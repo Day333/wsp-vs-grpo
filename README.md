@@ -1,4 +1,4 @@
-# Can Weight-Space Programming Replace GRPO for LLM Reasoning?
+# Can Weight-Space Programming Replace GRPO for LLM Post-Training?
 
 Code for the paper. We compare two ways of post-training a small language model on a reasoning benchmark:
 
