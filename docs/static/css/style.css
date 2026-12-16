@@ -99,8 +99,8 @@ small { font-size: 0.8em; color: var(--muted); font-weight: 400; }
 h1 { font-size: clamp(1.65rem, 3.7vw, 2.6rem); font-weight: 700; letter-spacing: -0.01em; max-width: 900px; margin: 0 auto 22px; }
 .authors { font-size: 1.13rem; margin-bottom: 6px; }
 .authors span { white-space: nowrap; margin-right: 0.25em; }
-.affiliations { color: var(--muted); }
-.affiliations span { display: inline-block; margin: 0 0.7em; }
+.affiliations { color: var(--muted); margin-bottom: 4px; }
+.contact { display: flex; flex-wrap: wrap; justify-content: center; gap: 0 14px; margin: 0; color: var(--muted); font-size: 0.95rem; }
 sup { font-size: 0.68em; line-height: 0; }
 .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin: 22px 0 0; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; background: var(--btn); color: #fff; font-size: 16px; line-height: 1.5; }
