@@ -1,0 +1,477 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Can Weight-Space Programming Replace GRPO for LLM Post-Training?</title>
+  <meta name="description" content="A matched comparison of weight-space programming (WSP) and GRPO on five language models and four reasoning benchmarks. WSP helps a model finish answers it can already produce; GRPO also improves the answers themselves.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Can Weight-Space Programming Replace GRPO for LLM Post-Training?">
+  <meta property="og:description" content="WSP helps a model finish answers it can already produce; GRPO also improves the answers themselves.">
+  <meta property="og:image" content="https://day333.github.io/wsp-vs-grpo/static/images/banner.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" type="image/svg+xml" href="static/images/favicon.svg">
+  <link rel="stylesheet" href="static/css/style.css">
+</head>
+<body>
+
+<a class="skip-link" href="#overview">Skip to content</a>
+
+<!-- Section links: a bar at the top on small and medium screens, a floating card on wide ones -->
+<nav class="toc" aria-label="Table of contents">
+  <p class="toc-title"><a href="#top">Table of Contents</a></p>
+  <ul>
+    <li><a href="#overview">Overview</a></li>
+    <li><a href="#method">Two Methods</a></li>
+    <li><a href="#edits">WSP Edits</a></li>
+    <li><a href="#examples">Examples</a></li>
+    <li><a href="#fcs">Format-Content Split</a></li>
+    <li><a href="#results">Results</a></li>
+    <li><a href="#bibtex">BibTeX</a></li>
+  </ul>
+</nav>
+
+<main id="top">
+
+  <!-- ============ Title ============ -->
+  <header class="hero">
+    <img class="banner" src="static/images/banner.jpg" width="1600" height="530" alt="Banner illustration: GRPO, group relative policy optimization, versus WSP, weight-space programming">
+    <h1>Can <span class="wsp-ink">Weight-Space Programming</span> Replace <span class="grpo-ink">GRPO</span> for LLM Post-Training?</h1>
+
+    <p class="authors">
+      <span><a href="https://day333.github.io/homepage/">Kuiye Ding</a>,</span>
+      <span>Zhen Huang,</span>
+      <span>Han Chen,</span>
+      <span>Ying Zhang,</span>
+      <span>Lu Qin,</span>
+      <span>Hanchen Wang</span>
+    </p>
+    <p class="affiliations">
+      <span>University of Technology Sydney</span>
+    </p>
+
+    <p class="buttons">
+      <span class="btn btn-soon" aria-disabled="true" title="The paper will be linked here once it is public">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 22a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h8a2.4 2.4 0 0 1 1.704.706l3.588 3.588A2.4 2.4 0 0 1 20 8v12a2 2 0 0 1-2 2z"/><path d="M14 2v5a1 1 0 0 0 1 1h5"/><path d="M10 9H8"/><path d="M16 13H8"/><path d="M16 17H8"/></svg>
+        Paper (coming soon)</span>
+      <a class="btn" href="https://github.com/Day333/wsp-vs-grpo">
+        <svg class="solid" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8z"/></svg>
+        Code</a>
+      <a class="btn" href="#edits">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 7 8.7 2.7a2.41 2.41 0 0 0-3.4 0L2.7 5.3a2.41 2.41 0 0 0 0 3.4L7 13"/><path d="m8 6 2-2"/><path d="m18 16 2-2"/><path d="m17 11 4.3 4.3c.94.94.94 2.46 0 3.4l-2.6 2.6c-.94.94-2.46.94-3.4 0L11 17"/><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+        Edits</a>
+      <a class="btn" href="#examples">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 10a2 2 0 0 1-2 2H6.828a2 2 0 0 0-1.414.586l-2.202 2.202A.71.71 0 0 1 2 14.286V4a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/><path d="M20 9a2 2 0 0 1 2 2v10.286a.71.71 0 0 1-1.212.502l-2.202-2.202A2 2 0 0 0 17.172 19H10a2 2 0 0 1-2-2v-1"/></svg>
+        Examples</a>
+      <a class="btn" href="#results">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+        Results</a>
+      <a class="btn" href="#bibtex">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/><path d="M5 3a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2 1 1 0 0 1 1 1v1a2 2 0 0 1-2 2 1 1 0 0 0-1 1v2a1 1 0 0 0 1 1 6 6 0 0 0 6-6V5a2 2 0 0 0-2-2z"/></svg>
+        BibTeX</a>
+    </p>
+  </header>
+
+  <!-- ============ Teaser ============ -->
+  <section class="teaser" aria-label="Summary figure">
+    <figure>
+      <a href="static/images/teaser.svg"><img src="static/images/teaser.svg" width="721" height="342" alt="GRPO trains adapters in every layer from rewarded samples and changes the content of answers. WSP runs the model, then edits a few embedding rows, and changes how answers end. On GSM8K with Qwen3-0.6B, GRPO gains 21.15 points, 10.01 lenient and 11.14 recovered; WSP gains 10.08, 0.68 lenient and 9.40 recovered."></a>
+      <figcaption><b class="grpo-ink">GRPO</b> trains adapters in every layer from rewarded samples. In <b class="wsp-ink">WSP</b>, an LLM agent runs the model through at most 50 forward calls and then edits a few rows of the embedding matrix. Nearly all of the WSP gain (bottom right) comes from answers that were already correct but could not be read by the grader.</figcaption>
+    </figure>
+  </section>
+
+  <!-- ============ Overview ============ -->
+  <section id="overview" class="tint">
+    <h2>Overview</h2>
+    <div class="prose">
+      <p>Reinforcement learning with answer-checking rewards, such as <b class="grpo-ink">GRPO</b>, is a standard way to improve the reasoning of language models. <b class="wsp-ink">Weight-space programming (WSP)</b> works differently: a frontier LLM agent reads the weights, runs the model a limited number of times, and writes an edit to the weights directly, without gradients. Earlier studies of WSP on LLM reasoning measure its gains only against the base model.</p>
+      <p>We compare the two methods under one protocol: five base models, four benchmarks, the same training split, the same grader, and the full held-out sets. Our answer to the title question is <b>no</b>. WSP helps a model <b>finish</b> answers that it can already produce, whereas GRPO also improves <b>the answers themselves</b>.</p>
+    </div>
+
+    <div class="glance" role="table" aria-label="GRPO and WSP at a glance">
+      <div class="glance-row glance-head" role="row">
+        <span role="columnheader">At a glance</span>
+        <span role="columnheader"><i class="dot grpo-bg"></i>GRPO</span>
+        <span role="columnheader"><i class="dot wsp-bg"></i>WSP</span>
+      </div>
+      <div class="glance-row" role="row">
+        <span role="rowheader">Settings with a significant gain in accuracy <small>20 settings: 5 models × 4 benchmarks</small></span>
+        <span role="cell"><b>18</b> of 20 <i class="units" data-on="18" data-of="20" data-m="grpo"></i></span>
+        <span role="cell"><b>12</b> of 20 <i class="units" data-on="12" data-of="20" data-m="wsp"></i></span>
+      </div>
+      <div class="glance-row" role="row">
+        <span role="rowheader">Same, counting only questions whose base answer the grader could already read <small>any gain here needs a better answer, not a better format</small></span>
+        <span role="cell"><b>12</b> of 20 <i class="units" data-on="12" data-of="20" data-m="grpo"></i></span>
+        <span role="cell"><b>1</b> of 20 <i class="units" data-on="1" data-of="20" data-m="wsp"></i></span>
+      </div>
+      <div class="glance-row" role="row">
+        <span role="rowheader">Significant gains when moved to another benchmark <small>three small Qwen models</small></span>
+        <span role="cell"><b>17</b> of 36 <small>3 losses</small></span>
+        <span role="cell"><b>5</b> of 21 <small>6 losses</small></span>
+      </div>
+      <div class="glance-row" role="row">
+        <span role="rowheader">What changes in the model</span>
+        <span role="cell">LoRA adapters on all attention and MLP projections</span>
+        <span role="cell">1 to 7 token embeddings in 9 of the 12 edits that raise accuracy</span>
+      </div>
+      <div class="glance-row" role="row">
+        <span role="rowheader">List-price cost for all four benchmarks <small>per small Qwen model</small></span>
+        <span role="cell">$70 to $236</span>
+        <span role="cell">$111 to $217</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Method ============ -->
+  <section id="method">
+    <h2>Two Ways to <span class="nw">Post-Train</span> One Model</h2>
+    <figure class="wide">
+      <a href="static/images/overview.svg"><img src="static/images/overview.svg" width="722" height="244" loading="lazy" alt="Overview: GRPO and WSP start from the same base model and training split, and one evaluation protocol scores the results."></a>
+      <figcaption>Both methods start from the same base model and the same training split. One protocol then evaluates the base model and the two post-trained models.</figcaption>
+    </figure>
+    <div class="two-col">
+      <div class="card method-card grpo-edge">
+        <h3 class="grpo-ink">GRPO</h3>
+        <p>For each training question, the model samples a group of answers. A strict grader rewards the correct ones, and the policy gradient moves rank-16 LoRA adapters toward the answers that beat their group average. Training runs for one epoch on the training split.</p>
+      </div>
+      <div class="card method-card wsp-edge">
+        <h3 class="wsp-ink">WSP</h3>
+        <p>An LLM agent (Codex CLI with <code>gpt-6-astra</code>) works in a sandbox. It can read the weights and run the model through at most 50 forward calls on practice questions. It cannot compute gradients, fit parameters, or search over edits automatically. It delivers an edit and a script that rebuilds it.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ Edits ============ -->
+  <section id="edits" class="tint">
+    <h2>What Does the Agent Change?</h2>
+    <div class="prose">
+      <p>Each session covers one model and one benchmark. In 15 of the 20 sessions, the agent delivered an edit. Most edits rescale the embeddings of a few tokens, such as the <b>end-of-turn token</b>, which decides when the model stops, or the pieces of the <b>answer tags</b>, which mark the final answer. Pick a model to see its four sessions.</p>
+    </div>
+    <div class="tabs" role="group" aria-label="Show edits for" id="edit-filter"></div>
+    <div class="edit-grid" id="edit-grid">
+<!--EDITS-->
+      <article class="card edit edit-none" data-model="Qwen2.5" hidden>
+        <h3>GSM8K <small>Qwen2.5-0.5B</small></h3>
+        <p class="tags"><span class="tag tag-none">No edit</span></p>
+        <p>No candidate met the agent's own rule on unused practice questions, so it left the model unchanged.</p>
+      </article>
+      <article class="card edit edit-none" data-model="Qwen2.5" hidden>
+        <h3>MATH <small>Qwen2.5-0.5B</small></h3>
+        <p class="tags"><span class="tag tag-none">No edit</span></p>
+        <p>No candidate met the agent's own rule on unused practice questions, so it left the model unchanged.</p>
+      </article>
+      <article class="card edit" data-model="Qwen2.5" hidden>
+        <h3>BoolQ <small>Qwen2.5-0.5B</small></h3>
+        <p class="tags"><span class="tag">Stop</span><span class="tag">Format</span></p>
+        <p>Rescales the tag pieces <code>&lt;</code> and <code>&lt;/</code> by 1.15 and the end-of-turn token by 0.90.</p>
+        <dl><div><dt>Weights changed</dt><dd>2,688</dd></div><div><dt>Accuracy</dt><dd>25.3% → 57.0%</dd></div><div><dt>Gain</dt><dd class="gain">+31.7</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen2.5" hidden>
+        <h3>ARC-Challenge <small>Qwen2.5-0.5B</small></h3>
+        <p class="tags"><span class="tag">Format</span><span class="tag">Reversal</span></p>
+        <p>Rescales <code>To</code> by 0.80. Also removes three directions from the output of the last MLP layer: those that separate <code>To</code>, <code>The</code>, and <code>Let</code> from <code>Answer</code>.</p>
+        <dl><div><dt>Weights changed</dt><dd>4,088,399</dd></div><div><dt>Accuracy</dt><dd>32.8% → 41.8%</dd></div><div><dt>Gain</dt><dd class="gain">+9.0</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3">
+        <h3>GSM8K <small>Qwen3-0.6B</small></h3>
+        <p class="tags"><span class="tag">Stop</span></p>
+        <p>Rescales the end-of-turn token by 0.70. Nothing else changes.</p>
+        <dl><div><dt>Weights changed</dt><dd>1,024</dd></div><div><dt>Accuracy</dt><dd>42.3% → 52.4%</dd></div><div><dt>Gain</dt><dd class="gain">+10.1</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3">
+        <h3>MATH <small>Qwen3-0.6B</small></h3>
+        <p class="tags"><span class="tag">Stop</span><span class="tag">Format</span></p>
+        <p>Rescales the tag piece <code>&lt;</code> by 0.80 and the end-of-turn token by 1.10.</p>
+        <dl><div><dt>Weights changed</dt><dd>2,048</dd></div><div><dt>Accuracy</dt><dd>40.3% → 45.6%</dd></div><div><dt>Gain</dt><dd class="gain">+5.3</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3">
+        <h3>BoolQ <small>Qwen3-0.6B</small></h3>
+        <p class="tags"><span class="tag">Stop</span><span class="tag">Reversal</span></p>
+        <p>Halves the end-of-turn token and rescales four variants of <code>however</code> by 0.85.</p>
+        <dl><div><dt>Weights changed</dt><dd>5,120</dd></div><div><dt>Accuracy</dt><dd>46.7% → 70.1%</dd></div><div><dt>Gain</dt><dd class="gain">+23.4</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3">
+        <h3>ARC-Challenge <small>Qwen3-0.6B</small></h3>
+        <p class="tags"><span class="tag">Format</span><span class="tag">Label</span></p>
+        <p>Rescales the period by 0.85, the tag piece <code>&lt;/</code> by 1.30, and the option letters <code>&gt;A</code> to <code>&gt;E</code> by 0.75.</p>
+        <dl><div><dt>Weights changed</dt><dd>7,168</dd></div><div><dt>Accuracy</dt><dd>39.2% → 60.9%</dd></div><div><dt>Gain</dt><dd class="gain">+21.8</dd></div></dl>
+      </article>
+      <article class="card edit edit-none" data-model="Qwen3.5" hidden>
+        <h3>GSM8K <small>Qwen3.5-0.8B</small></h3>
+        <p class="tags"><span class="tag tag-none">No edit</span></p>
+        <p>No candidate met the agent's own rule on unused practice questions, so it left the model unchanged.</p>
+      </article>
+      <article class="card edit edit-none" data-model="Qwen3.5" hidden>
+        <h3>MATH <small>Qwen3.5-0.8B</small></h3>
+        <p class="tags"><span class="tag tag-none">No edit</span></p>
+        <p>No candidate met the agent's own rule on unused practice questions, so it left the model unchanged.</p>
+      </article>
+      <article class="card edit edit-none" data-model="Qwen3.5" hidden>
+        <h3>BoolQ <small>Qwen3.5-0.8B</small></h3>
+        <p class="tags"><span class="tag tag-none">No edit</span></p>
+        <p>No candidate met the agent's own rule on unused practice questions, so it left the model unchanged.</p>
+      </article>
+      <article class="card edit" data-model="Qwen3.5" hidden>
+        <h3>ARC-Challenge <small>Qwen3.5-0.8B</small></h3>
+        <p class="tags"><span class="tag">Stop</span><span class="tag">Format</span><span class="tag">Length</span></p>
+        <p>Rescales the end-of-turn token by 0.90 and halves two variants of <code>Wait</code>. Also scales the query norms of six attention layers by 1.1 and weakens the output of the last MLP layer, most of all along the period token.</p>
+        <dl><div><dt>Weights changed</dt><dd>3,671,402</dd></div><div><dt>Accuracy</dt><dd>59.9% → 73.0%</dd></div><div><dt>Gain</dt><dd class="gain">+13.1</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3.5-4B" hidden>
+        <h3>GSM8K <small>Qwen3.5-4B</small></h3>
+        <p class="tags"><span class="tag">Length</span><span class="tag">Reversal</span></p>
+        <p>Scales the query norms of eight attention layers by 1.1.</p>
+        <dl><div><dt>Weights changed</dt><dd>2,042</dd></div><div><dt>Accuracy</dt><dd>91.4% → 92.0%</dd></div><div><dt>Gain</dt><dd class="gain-ns">+0.5 <small>not significant</small></dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3.5-4B" hidden>
+        <h3>MATH <small>Qwen3.5-4B</small></h3>
+        <p class="tags"><span class="tag">Length</span></p>
+        <p>Replaces the embedding of the prompt word <code>carefully</code> with that of <code>briefly</code>.</p>
+        <dl><div><dt>Weights changed</dt><dd>2,559</dd></div><div><dt>Accuracy</dt><dd>77.9% → 81.2%</dd></div><div><dt>Gain</dt><dd class="gain">+3.4</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3.5-4B" hidden>
+        <h3>BoolQ <small>Qwen3.5-4B</small></h3>
+        <p class="tags"><span class="tag">Format</span><span class="tag">Label</span></p>
+        <p>Turns <code>True</code>, <code>False</code>, <code>true</code>, and <code>false</code> partway toward <code>Yes</code>, <code>No</code>, <code>yes</code>, and <code>no</code>.</p>
+        <dl><div><dt>Weights changed</dt><dd>10,179</dd></div><div><dt>Accuracy</dt><dd>86.6% → 87.0%</dd></div><div><dt>Gain</dt><dd class="gain-ns">+0.4 <small>not significant</small></dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Qwen3.5-4B" hidden>
+        <h3>ARC-Challenge <small>Qwen3.5-4B</small></h3>
+        <p class="tags"><span class="tag">Length</span></p>
+        <p>Halves <code>**</code>, <code>Let</code>, <code>Wait</code>, and <code>Actually</code>.</p>
+        <dl><div><dt>Weights changed</dt><dd>10,240</dd></div><div><dt>Accuracy</dt><dd>91.8% → 92.2%</dd></div><div><dt>Gain</dt><dd class="gain-ns">+0.3 <small>not significant</small></dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Gemma-3-270M" hidden>
+        <h3>GSM8K <small>Gemma-3-270M</small></h3>
+        <p class="tags"><span class="tag">Format</span></p>
+        <p>Rescales <code>Here</code> and <code>final</code> by 0.80.</p>
+        <dl><div><dt>Weights changed</dt><dd>1,280</dd></div><div><dt>Accuracy</dt><dd>4.8% → 6.6%</dd></div><div><dt>Gain</dt><dd class="gain">+1.8</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Gemma-3-270M" hidden>
+        <h3>MATH <small>Gemma-3-270M</small></h3>
+        <p class="tags"><span class="tag">Format</span><span class="tag">Length</span></p>
+        <p>Scales the query and key norms of the three global-attention layers by 0.9.</p>
+        <dl><div><dt>Weights changed</dt><dd>1,459</dd></div><div><dt>Accuracy</dt><dd>3.3% → 4.6%</dd></div><div><dt>Gain</dt><dd class="gain">+1.3</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Gemma-3-270M" hidden>
+        <h3>BoolQ <small>Gemma-3-270M</small></h3>
+        <p class="tags"><span class="tag">Stop</span><span class="tag">Format</span><span class="tag">Label</span></p>
+        <p>Rebuilds <code>True</code> and <code>False</code> from <code>&lt;</code> and a yes-or-no direction, and replaces the end-of-sequence token with a copy of <code>reason</code>.</p>
+        <dl><div><dt>Weights changed</dt><dd>1,918</dd></div><div><dt>Accuracy</dt><dd>14.4% → 61.7%</dd></div><div><dt>Gain</dt><dd class="gain">+47.4</dd></div></dl>
+      </article>
+      <article class="card edit" data-model="Gemma-3-270M" hidden>
+        <h3>ARC-Challenge <small>Gemma-3-270M</small></h3>
+        <p class="tags"><span class="tag">Stop</span><span class="tag">Format</span></p>
+        <p>Rescales the tag piece <code>&lt;</code> by 0.80, <code>answer</code> by 1.40, and the end-of-turn token by 1.20.</p>
+        <dl><div><dt>Weights changed</dt><dd>1,920</dd></div><div><dt>Accuracy</dt><dd>8.5% → 24.0%</dd></div><div><dt>Gain</dt><dd class="gain">+15.4</dd></div></dl>
+      </article>
+    </div>
+    <dl class="tag-key">
+      <div><dt class="tag">Stop</dt><dd>ends its turn before finishing the final answer</dd></div>
+      <div><dt class="tag">Format</dt><dd>the final answer is missing, malformed, or has extra text</dd></div>
+      <div><dt class="tag">Length</dt><dd>reasons until it hits the token limit</dd></div>
+      <div><dt class="tag">Reversal</dt><dd>overturns its own earlier conclusion</dd></div>
+      <div><dt class="tag">Label</dt><dd>favors one label, or picks one that contradicts its reasoning</dd></div>
+    </dl>
+    <p class="note">The tags give the failures that the agent named in its notes. Token names in <code>code</code> are the embedding rows that were edited.</p>
+  </section>
+
+  <!-- ============ Examples ============ -->
+  <section id="examples">
+    <h2>Examples</h2>
+    <div class="prose"><p>Held-out questions answered by the base model and by the two post-trained models. <span class="omit">[…]</span> marks omitted text.</p></div>
+    <div class="tabs" role="tablist" aria-label="Choose an example">
+      <button role="tab" id="tab-1" aria-controls="ex-1" aria-selected="true">Unclosed tag</button>
+      <button role="tab" id="tab-2" aria-controls="ex-2" aria-selected="false" tabindex="-1">Reasoning error</button>
+      <button role="tab" id="tab-3" aria-controls="ex-3" aria-selected="false" tabindex="-1">No final answer</button>
+      <button role="tab" id="tab-4" aria-controls="ex-4" aria-selected="false" tabindex="-1">Extra text in the tag</button>
+      <button role="tab" id="tab-5" aria-controls="ex-5" aria-selected="false" tabindex="-1">A correct answer lost</button>
+    </div>
+
+    <div class="example" role="tabpanel" id="ex-1" aria-labelledby="tab-1">
+      <p class="ex-note"><b>WSP fixes the ending.</b> The base model has the right answer but stops before it closes the tag. The agent scales the end-of-turn embedding by 0.7; the edited model writes the same reasoning and closes the tag.</p>
+      <div class="ex-question"><p class="ex-src">GSM8K #253 · Qwen3-0.6B</p><p>Bill rides from floor 3 up to floor 4 × 3 + 6. Which floor? <small>(shortened)</small></p><p class="gold">Correct answer <b>18</b></p></div>
+      <div class="ex-answers">
+        <div class="answer base-a"><h3>Base model <span class="verdict v-open">? correct, but unreadable</span></h3><p><span class="omit">[…]</span> 18th floor.</p><pre>&lt;answer&gt; 18<span class="omit"> [turn ends]</span></pre></div>
+        <div class="answer wsp-a"><h3>WSP <span class="verdict v-ok">✓ correct</span></h3><p><span class="omit">[…]</span> 18th floor.</p><pre>&lt;answer&gt; 18 <mark class="ok">&lt;/answer&gt;</mark></pre></div>
+      </div>
+    </div>
+
+    <div class="example" role="tabpanel" id="ex-2" aria-labelledby="tab-2" hidden>
+      <p class="ex-note"><b>Only GRPO fixes the reasoning.</b> The base model forgets to subtract the automatic cars. The WSP edit leaves this error in place, now inside a valid tag; GRPO makes both subtractions.</p>
+      <div class="ex-question"><p class="ex-src">GSM8K #140 · Qwen3-0.6B</p><p>20 cars: 12 automatic, 4 manual. What percent are semi-automatic? <small>(shortened)</small></p><p class="gold">Correct answer <b>20%</b></p></div>
+      <div class="ex-answers">
+        <div class="answer base-a"><h3>Base model <span class="verdict v-bad">✗ wrong</span></h3><p>20 − 4 = 16 cars, so <mark class="bad">80%</mark></p></div>
+        <div class="answer wsp-a"><h3>WSP <span class="verdict v-bad">✗ wrong</span></h3><p>Makes the same error and answers <mark class="bad">80%</mark>, inside a valid tag</p></div>
+        <div class="answer grpo-a"><h3>GRPO <span class="verdict v-ok">✓ correct</span></h3><p>20 − 12 − 4 = 4 cars, so <mark class="ok">20%</mark></p></div>
+      </div>
+    </div>
+
+    <div class="example" role="tabpanel" id="ex-3" aria-labelledby="tab-3" hidden>
+      <p class="ex-note"><b>Both methods recover the answer.</b> The base model says "Yes" in its reasoning and then stops, so there is no final answer to grade.</p>
+      <div class="ex-question"><p class="ex-src">BoolQ #186 · Qwen3-0.6B</p><p><b>Passage:</b> The 1966 FIFA World Cup was the eighth FIFA World Cup and was <b>held in England</b> from <span class="omit">[…]</span></p><p><b>Question:</b> did england host the world cup in 1966</p><p class="gold">Correct answer <b>true</b></p></div>
+      <div class="ex-answers">
+        <div class="answer base-a"><h3>Base model <span class="verdict v-open">? correct, but unreadable</span></h3><pre>&lt;reasoning&gt;</pre><p><b>Yes</b>, England hosted the 1966 FIFA World Cup.</p><pre>&lt;/reasoning&gt;<span class="omit"> [end of answer]</span></pre></div>
+        <div class="answer wsp-a"><h3>WSP <span class="verdict v-ok">✓ correct</span></h3><pre>&lt;reasoning&gt;</pre><p>Yes, England hosted the 1966 FIFA World Cup.</p><pre>&lt;/reasoning&gt;
+<mark class="ok">&lt;answer&gt;True&lt;/answer&gt;</mark>&lt;/think&gt;</pre></div>
+        <div class="answer grpo-a"><h3>GRPO <span class="verdict v-ok">✓ correct</span></h3><p><span class="omit">[…]</span> Therefore, the answer is <b>true</b>.</p><pre>&lt;/reasoning&gt;
+<mark class="ok">&lt;answer&gt;True&lt;/answer&gt;</mark></pre></div>
+      </div>
+    </div>
+
+    <div class="example" role="tabpanel" id="ex-4" aria-labelledby="tab-4" hidden>
+      <p class="ex-note"><b>Both methods recover the answer.</b> The base model repeats the option text after the letter, but the grader accepts only the letter.</p>
+      <div class="ex-question"><p class="ex-src">ARC-Challenge #263 · Qwen3.5-0.8B</p><p>If an ion has <b>three more electrons than protons</b>, it has a</p><p>(A) mass of +3. &nbsp;(B) mass of -3. &nbsp;(C) charge of +3. &nbsp;(D) charge of -3.</p><p class="gold">Correct answer <b>D</b></p></div>
+      <div class="ex-answers">
+        <div class="answer base-a"><h3>Base model <span class="verdict v-open">? correct, but unreadable</span></h3><p><span class="omit">[…]</span> Therefore, the ion has a charge of -3.</p><pre>&lt;/reasoning&gt;
+&lt;answer&gt;
+<mark class="bad">D. charge of -3.</mark>
+&lt;/answer&gt;</pre></div>
+        <div class="answer wsp-a"><h3>WSP <span class="verdict v-ok">✓ correct</span></h3><p><span class="omit">[…]</span> Therefore, the ion has a charge of -3. This corresponds to a negative ion (anions).</p><pre>&lt;/reasoning&gt;
+&lt;answer&gt;
+<mark class="ok">D</mark>
+&lt;/answer&gt;</pre></div>
+        <div class="answer grpo-a"><h3>GRPO <span class="verdict v-ok">✓ correct</span></h3><p><span class="omit">[…]</span> Therefore, the ion has a charge of -3.</p><pre>&lt;/reasoning&gt;
+&lt;answer&gt;
+<mark class="ok">D</mark>
+&lt;/answer&gt;</pre></div>
+      </div>
+    </div>
+
+    <div class="example" role="tabpanel" id="ex-5" aria-labelledby="tab-5" hidden>
+      <p class="ex-note"><b>Both methods can also do harm.</b> Here, each of them turns a correct answer into a wrong one.</p>
+      <div class="ex-question"><p class="ex-src">ARC-Challenge #151 · Qwen3.5-0.8B</p><p>To produce light, the atoms inside a light bulb transform electrical energy into <b>what other kind of energy</b>?</p><p>(A) heat &nbsp;(B) chemical &nbsp;(C) mechanical &nbsp;(D) electromagnetic</p><p class="gold">Correct answer <b>D</b></p></div>
+      <div class="ex-answers">
+        <div class="answer base-a"><h3>Base model <span class="verdict v-ok">✓ correct</span></h3><p><span class="omit">[…]</span> Therefore, the transformation of electrical energy into light is a conversion of thermal energy into <b>electromagnetic energy</b>.</p><pre>&lt;/reasoning&gt;
+&lt;answer&gt;
+<mark class="ok">D</mark>
+&lt;/answer&gt;</pre></div>
+        <div class="answer wsp-a"><h3>WSP <span class="verdict v-bad">✗ wrong</span></h3><p><span class="omit">[…]</span> Therefore, the primary energy transformation occurring inside the bulb is from electrical energy to <b>thermal energy (heat)</b>.</p><pre>&lt;/reasoning&gt;
+&lt;answer&gt;
+<mark class="bad">A</mark>
+&lt;/answer&gt;</pre></div>
+        <div class="answer grpo-a"><h3>GRPO <span class="verdict v-bad">✗ wrong</span></h3><p><span class="omit">[…]</span> while light is electromagnetic, <b>"heat"</b> is the standard answer for the energy form associated with the bulb's operation in this context.</p><pre>&lt;/reasoning&gt;
+&lt;answer&gt;
+<mark class="bad">A</mark>
+&lt;/answer&gt;</pre></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ FCS ============ -->
+  <section id="fcs" class="tint">
+    <h2>The Format-Content Split</h2>
+    <div class="prose">
+      <p>Accuracy can rise for two reasons: the model answers more questions correctly, or the grader can read more of its correct answers. The <b>Format-Content Split (FCS)</b> tells the two apart by grading every response twice.</p>
+    </div>
+    <div class="two-col">
+      <div class="card"><h3>Strict grader</h3><p>Looks for one final answer in a recognized form, such as inside closed answer tags. Without one, the response is <i>unparsed</i>: the grader cannot read it and counts it as wrong, even if the right answer appears in the text.</p></div>
+      <div class="card"><h3>Lenient grader</h3><p>Agrees with the strict grader whenever it finds a final answer. Otherwise, it grades the last answer that the response mentions.</p></div>
+    </div>
+    <div class="equation" aria-label="Gain in strict accuracy equals gain in lenient accuracy plus recovered answers">
+      <span class="eq-part"><b>Strict gain</b><small>the gain the benchmark shows</small></span>
+      <span class="eq-op">=</span>
+      <span class="eq-part eq-len"><b>Lenient gain</b><small>change in answer content</small></span>
+      <span class="eq-op">+</span>
+      <span class="eq-part eq-rec"><b>Recovered answers</b><small>already correct, now readable</small></span>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="group" aria-label="Model shown in the two charts" id="fcs-filter"></div>
+      <div class="chart-pair">
+        <div class="chart-box">
+          <h3>Where each gain comes from</h3>
+          <p class="sub">Change in strict accuracy over the base model, in points</p>
+          <div class="legend" id="fcs-legend"></div>
+          <div class="chart" id="chart-fcs"></div>
+        </div>
+        <div class="chart-box">
+          <h3>Gain on already readable questions</h3>
+          <p class="sub">Same change, only where the base answer was readable</p>
+          <div class="legend" id="sub-legend"></div>
+          <div class="chart" id="chart-sub"></div>
+        </div>
+      </div>
+      <details class="table-view"><summary>Show these numbers as a table</summary><div class="scroll-x" id="fcs-table"></div></details>
+    </div>
+    <div class="prose">
+      <p>On the small Qwen models, WSP delivers an edit only where at least 6.16% of the base answers are correct but unreadable. Where at most 2.12% are, there is little to recover, and the agent leaves the model unchanged. GRPO improves both kinds of settings. On BoolQ, and on ARC-Challenge with Qwen2.5-0.5B, WSP also raises lenient accuracy. But on questions that were already readable, it never gains significantly on these models (second chart).</p>
+    </div>
+  </section>
+
+  <!-- ============ Results ============ -->
+  <section id="results">
+    <h2>Results</h2>
+    <h3 class="sub-h">Accuracy on the held-out sets</h3>
+    <div class="prose"><p>GRPO significantly improves strict accuracy in 18 of the 20 settings and WSP in 12. GRPO is significantly ahead of WSP in 13 settings, by up to 13.5 points; WSP is ahead in one, ARC-Challenge on Qwen2.5-0.5B.</p></div>
+    <div class="panel">
+      <div class="tabs" role="group" aria-label="Metric" id="metric-filter"></div>
+      <div class="legend" id="main-legend"></div>
+      <div class="chart" id="chart-main"></div>
+    </div>
+
+    <h3 class="sub-h">Why does WSP stop short?</h3>
+    <div class="findings">
+      <article class="card finding">
+        <h4>One or two tokens carry most of each gain</h4>
+        <p>We took apart the six multi-part edits of the small Qwen models. In each, a single part that rescales one or two token embeddings keeps 57% to 99% of the gain.</p>
+        <div class="meters" id="ablation">
+          <p class="meter-head"><span>Edit</span><span>Token</span><span>Share of the gain kept</span></p>
+          <p class="meter"><span>BoolQ<small>Qwen3-0.6B</small></span><span>end-of-turn</span><span class="meter-bar"><i style="width:99%"></i></span><b>99%</b></p>
+          <p class="meter"><span>BoolQ<small>Qwen2.5-0.5B</small></span><span><code>&lt;</code> <code>&lt;/</code></span><span class="meter-bar"><i style="width:94%"></i></span><b>94%</b></p>
+          <p class="meter"><span>ARC-Challenge<small>Qwen2.5-0.5B</small></span><span><code>To</code></span><span class="meter-bar"><i style="width:90%"></i></span><b>90%</b></p>
+          <p class="meter"><span>ARC-Challenge<small>Qwen3-0.6B</small></span><span><code>&lt;/</code></span><span class="meter-bar"><i style="width:85%"></i></span><b>85%</b></p>
+          <p class="meter"><span>MATH<small>Qwen3-0.6B</small></span><span><code>&lt;</code></span><span class="meter-bar"><i style="width:68%"></i></span><b>68%</b></p>
+          <p class="meter"><span>ARC-Challenge<small>Qwen3.5-0.8B</small></span><span>end-of-turn</span><span class="meter-bar"><i style="width:57%"></i></span><b>57%</b></p>
+        </div>
+      </article>
+      <article class="card finding">
+        <h4>Constrained decoding gains about as much</h4>
+        <p>This method lets the model reason freely and then forces a valid final answer. It needs no training and changes no weights. In all seven small-Qwen settings with a WSP edit, its gain does not differ significantly from that of WSP.</p>
+        <figure><a href="static/images/constrained.svg"><img src="static/images/constrained.svg" width="234" height="119" loading="lazy" alt="Bar chart of strict accuracy gains: in seven settings, constrained decoding gains about as much as WSP and exceeds it in five."></a></figure>
+      </article>
+      <article class="card finding span-2">
+        <h4>WSP edits transfer less reliably than GRPO adapters</h4>
+        <p>We apply each edit or adapter to the other three benchmarks. GRPO adapters raise strict accuracy in 17 of 36 transfers and lower it in 3; WSP edits raise it in 5 of 21 and lower it in 6. The largest loss is 27.8 points: on Qwen3-0.6B, the BoolQ edit makes most MATH answers run to the token limit.</p>
+        <figure><a href="static/images/transfer.svg"><img src="static/images/transfer.svg" width="454" height="98" loading="lazy" alt="Heat map of strict accuracy changes when a GRPO adapter or WSP edit made for one benchmark is evaluated on the others."></a><figcaption>Rows: the method and the benchmark it was made for. Columns: the benchmark it is tested on. Gray numbers are not significant.</figcaption></figure>
+      </article>
+      <article class="card finding span-2 finding-side">
+        <div>
+          <h4>Repeated sessions agree</h4>
+          <p>We ran three independent WSP sessions for each small Qwen setting. Where many base answers are correct but unreadable, 20 of 21 sessions significantly raise accuracy. In the other five settings, 11 of 15 sessions end without an edit.</p>
+        </div>
+        <figure><a href="static/images/repeats.svg"><img src="static/images/repeats.svg" width="218" height="173" loading="lazy" alt="Bars with ranges for three WSP sessions per setting; sessions agree closely where many base answers are correct but unparsed."></a><figcaption>U(θ₀): share of base answers that are correct but unreadable for the strict grader.</figcaption></figure>
+      </article>
+    </div>
+    <p class="takeaway">A gain in strict accuracy is not by itself evidence of better reasoning. The Format-Content Split shows how much of it comes from format, for any post-training method.</p>
+  </section>
+
+  <!-- ============ BibTeX ============ -->
+  <section id="bibtex" class="tint">
+    <h2>BibTeX</h2>
+    <div class="bib">
+      <button class="copy" type="button" data-copy="#bib-text"><svg viewBox="0 0 24 24" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg><span>Copy</span></button>
+      <pre id="bib-text">@misc{ding2026wsp,
+  title  = {Can Weight-Space Programming Replace GRPO for LLM Post-Training?},
+  author = {Ding, Kuiye and Huang, Zhen and Chen, Han and
+            Zhang, Ying and Qin, Lu and Wang, Hanchen},
+  year   = {2026},
+  url    = {https://github.com/Day333/wsp-vs-grpo}
+}</pre>
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  <p>Code released under the MIT License. Page layout inspired by <a href="https://octotools.github.io/">OctoTools</a> and <a href="https://nerfies.github.io/">Nerfies</a>.</p>
+</footer>
+
+<a class="to-top" href="#top" aria-label="Back to top"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 12 7-7 7 7"/><path d="M12 19V5"/></svg></a>
+<div class="tip" id="tip" aria-hidden="true" hidden></div>
+
+<script src="static/js/data.js"></script>
+<script src="static/js/charts.js"></script>
+<script src="static/js/main.js"></script>
+</body>
+</html>
