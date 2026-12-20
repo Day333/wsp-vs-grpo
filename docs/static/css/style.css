@@ -106,8 +106,6 @@ sup { font-size: 0.68em; line-height: 0; }
 .btn { display: inline-flex; align-items: center; gap: 8px; padding: 8px 18px; border-radius: 999px; background: var(--btn); color: #fff; font-size: 16px; line-height: 1.5; }
 .btn:hover { background: #1f1f1f; text-decoration: none; }
 .btn svg { width: 18px; height: 18px; flex: none; }
-.btn-soon { background: #e9ecef; color: #56606a; cursor: default; }
-.btn-soon:hover { background: #e9ecef; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 svg.solid { fill: currentColor; stroke: none; }
 

@@ -2,6 +2,8 @@
 
 # Can Weight-Space Programming Replace GRPO for LLM Post-Training?
 
+[Paper (arXiv)](https://arxiv.org/abs/2612.25872) · [Project page](https://day333.github.io/wsp-vs-grpo/)
+
 Code for the paper. We compare two ways of post-training a small language model on a reasoning benchmark:
 
 - **GRPO**: reinforcement learning with LoRA adapters on the benchmark's official training split, rewarded by a
@@ -104,6 +106,21 @@ computed from the saved predictions without a GPU:
 .venv-grpo/bin/python analysis/fcs.py --suffix=-r2         # the same for repeated WSP sessions (run names ending in -r2)
 .venv-grpo/bin/python -m grpo.report runs/grpo             # strict, lenient and parse rate of the Qwen2.5 GRPO runs, with McNemar tests
 .venv-grpo/bin/python -m grpo.report runs/grpo/qwen3.5-4b  # likewise for each other model
+```
+
+## Citation
+
+```bibtex
+@misc{ding2026wsp,
+  title         = {Can Weight-Space Programming Replace GRPO for LLM Post-Training?},
+  author        = {Ding, Kuiye and Huang, Zhen and Chen, Han and
+                   Zhang, Ying and Qin, Lu and Wang, Hanchen},
+  year          = {2026},
+  eprint        = {2612.25872},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CL},
+  url           = {https://arxiv.org/abs/2612.25872}
+}
 ```
 
 ## License
