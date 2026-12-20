@@ -111,15 +111,12 @@ computed from the saved predictions without a GPU:
 ## Citation
 
 ```bibtex
-@misc{ding2026wsp,
-  title         = {Can Weight-Space Programming Replace GRPO for LLM Post-Training?},
-  author        = {Ding, Kuiye and Huang, Zhen and Chen, Han and
-                   Zhang, Ying and Qin, Lu and Wang, Hanchen},
-  year          = {2026},
-  eprint        = {2612.25872},
-  archivePrefix = {arXiv},
-  primaryClass  = {cs.CL},
-  url           = {https://arxiv.org/abs/2612.25872}
+@article{ding2026wsp,
+  title   = {Can Weight-Space Programming Replace {GRPO} for {LLM} Post-Training?},
+  author  = {Ding, Kuiye and Huang, Zhen and Chen, Han and
+             Zhang, Ying and Qin, Lu and Wang, Hanchen},
+  journal = {arXiv preprint arXiv:2612.25872},
+  year    = {2026}
 }
 ```
 
