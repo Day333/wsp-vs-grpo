@@ -2,7 +2,7 @@
 
 # Can Weight-Space Programming Replace GRPO for LLM Post-Training?
 
-[Paper (arXiv)](https://arxiv.org/abs/2612.25872) · [Project page](https://day333.github.io/wsp-vs-grpo/)
+[Paper (arXiv)](https://arxiv.org/abs/2612.25872) · [Hugging Face](https://huggingface.co/papers/2612.25872) · [Project page](https://day333.github.io/wsp-vs-grpo/)
 
 Code for the paper. We compare two ways of post-training a small language model on a reasoning benchmark:
 
