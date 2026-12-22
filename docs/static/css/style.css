@@ -108,6 +108,7 @@ sup { font-size: 0.68em; line-height: 0; }
 .btn svg { width: 18px; height: 18px; flex: none; }
 svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 svg.solid { fill: currentColor; stroke: none; }
+svg.logo { fill: none; stroke: none; }
 
 /* ---------- sections ---------- */
 section { padding: 60px max(24px, calc((100% - var(--wide)) / 2)); }
